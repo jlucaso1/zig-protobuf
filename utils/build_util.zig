@@ -55,7 +55,6 @@ pub fn downloadFile(allocator: std.mem.Allocator, target_file: []const u8, url: 
         std.process.Child.init(&.{ "curl", "--insecure", "-L", "-o", target_file, url }, allocator)
     else
         std.process.Child.init(&.{ "curl", "-L", "-o", target_file, url }, allocator);
-    child.cwd = sdkPath("/");
     child.stderr = std.fs.File.stderr();
     child.stdout = std.fs.File.stdout();
     _ = try child.spawnAndWait();
@@ -72,7 +71,6 @@ pub fn unzipFile(allocator: std.mem.Allocator, file: []const u8, target_director
             allocator,
         ),
     };
-    child.cwd = sdkPath("/");
     child.stderr = std.fs.File.stderr();
     child.stdout = std.fs.File.stdout();
     _ = try child.spawnAndWait();
@@ -82,7 +80,6 @@ pub fn ensureCanDownloadFiles(allocator: std.mem.Allocator) void {
     const result = std.process.Child.run(.{
         .allocator = allocator,
         .argv = &.{ "curl", "--version" },
-        .cwd = sdkPath("/"),
     }) catch {
         std.log.err("zig-protobuf: error: 'curl --version' failed. Is curl not installed?", .{});
         std.process.exit(1);
@@ -104,7 +101,6 @@ pub fn ensureCanUnzipFiles(allocator: std.mem.Allocator) void {
             const result = std.process.Child.run(.{
                 .allocator = allocator,
                 .argv = &.{"unzip"},
-                .cwd = sdkPath("/"),
             }) catch {
                 std.log.err("zig-protobuf: error: 'unzip' failed. Is unzip not installed?", .{});
                 std.process.exit(1);
